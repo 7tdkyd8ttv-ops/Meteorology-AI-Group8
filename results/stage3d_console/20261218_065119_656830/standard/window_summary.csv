@@ -1,0 +1,4 @@
+﻿window_id,station,valid,window_start,window_end,is_auto,n_obs_raw,n_obs_valid,n_cloud_hits,n_no_detection,n_vv_candidate,n_invalid,n_instrument_issue,n_vv_and_issue,n_input_rows,n_slices,n_groups,n_layers,n_reported_layers,gmm_executed,gmm_split,max_ncomp,ampycloud_metar,n_echo_usable,echo_status,status,skip_reason
+EGWU_20261102_0450,EGWU,2026-11-02 04:50,2026-11-02 04:20:00,2026-11-02 04:50:00,True,60,57,57,0,3,0,0,0,57,2,1,1,1,True,False,1,OVC058,57,OK,OK,
+EGWU_20261102_0550,EGWU,2026-11-02 05:50,2026-11-02 05:20:00,2026-11-02 05:50:00,True,60,60,0,60,0,0,0,0,60,0,0,0,0,False,False,,NCD,0,NO_HITS,OK,
+EGWU_20261111_1350,EGWU,2026-11-11 13:50,2026-11-11 13:20:00,2026-11-11 13:50:00,False,60,60,105,0,0,0,0,0,105,2,2,3,2,True,True,2,BKN016 SCT049,105,OK,OK,

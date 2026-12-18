@@ -1,0 +1,1 @@
+﻿window_id,station,valid,is_auto,window_start,window_end,n_obs_raw,n_obs_valid,n_cloud_hits,n_no_detection,n_multi_base_obs,n_triple_base_obs,n_vv_candidate,n_instrument_issue,n_vv_and_issue,n_invalid,is_valid,status,skip_reason,n_input_rows

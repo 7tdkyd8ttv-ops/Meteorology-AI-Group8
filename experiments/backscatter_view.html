@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>回波与云底 · 诺索尔特机场</title>
+<style>
+*{box-sizing:border-box}
+:root{--font:"Times New Roman","SimSun","宋体","Songti SC",serif}
+body{margin:0;font-family:var(--font);color:#112f47;background:#f0f5f7;font-variant-numeric:tabular-nums}
+button,select,option,input,output,canvas{font-family:var(--font)}
+main{max-width:1580px;margin:auto;padding:20px clamp(12px,3vw,44px)}
+header,.row,.options,.nav,.read{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header,.row{justify-content:space-between}
+header{margin-bottom:15px}
+.kicker{color:#006e6a;font-size:16px;font-weight:bold}
+h1{font-size:clamp(23px,2.1vw,32px);line-height:1.3;margin:4px 0 0}
+h2{font-size:20px;margin:0;line-height:1.35}
+label,.units{font-size:16px;color:#355267;line-height:1.4}
+select,button{font:inherit;padding:7px 10px;border:1px solid #bdcfd8;background:white;border-radius:7px;color:#112f47;cursor:pointer;max-width:100%}
+select{font-weight:bold;display:block;font-size:17px;min-height:42px}
+button:disabled{opacity:.38;cursor:default}
+button:enabled:hover,select:hover{border-color:#00847e;background:#f2fffd}
+.card{background:white;box-shadow:0 1px 4px #24485c09;border:1px solid #d8e4ea;border-radius:13px;padding:17px 22px;margin-bottom:14px}
+.panel{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(0,1fr);gap:22px;margin-top:15px}
+.panel>div{min-width:0}
+canvas{display:block;width:100%;height:clamp(270px,46vh,545px)}
+#heat{cursor:crosshair;touch-action:pan-y}
+.options{gap:15px}.options label{display:inline-flex;align-items:center;gap:4px;color:#183c54;cursor:pointer;white-space:nowrap}
+input{accent-color:#007f78;margin:0}
+input[type=checkbox]{width:15px;height:15px}
+.mark{display:inline-block;width:17px;height:17px;vertical-align:-3px}
+td .mark{margin-right:6px}
+#count,#clock,#now{font-size:18px}
+#clock,#now{color:#006963}
+.flag{display:inline-block;border-radius:5px;font-size:15px;background:#e2f5f2;color:#026963;padding:4px 8px;margin-left:10px;vertical-align:1px}
+.flag.bad{background:#ffeadb;color:#93430c}
+.chartTitle{min-height:30px;flex-wrap:nowrap;gap:6px}
+.status{margin:4px 0 8px;font-size:15px;color:#476377}
+.key{display:inline-block;width:16px;height:5px;vertical-align:middle;margin-right:5px}
+.key+.key{margin-left:16px}
+.nav{margin-top:4px;gap:10px;border-top:1px solid #dbe7eb;padding-top:10px;flex-wrap:nowrap}
+.nav button{min-width:72px;font-size:16px}
+.nav input{flex:1;min-width:36px;cursor:pointer}
+#sample{appearance:none;height:24px;background:linear-gradient(to right,#007f78 var(--pos),#d5e3e8 var(--pos)) center / 100% 5px no-repeat}
+#sample::-webkit-slider-thumb{appearance:none;width:11px;height:21px;border-radius:3px;background:white;border:2px solid #006963}
+#sample::-moz-range-thumb{width:9px;height:19px;border-radius:3px;background:white;border:2px solid #006963}
+#now{font-weight:bold;min-width:60px;white-space:nowrap;text-align:right}
+#hover{font-size:16px;color:#006963;font-weight:600;white-space:nowrap}
+details{margin-top:9px;color:#355267;font-size:16px}
+summary{cursor:pointer;width:fit-content}
+.read{padding:9px 0 0;gap:8px 22px;font-size:16px;color:#476377}
+.read b{font-weight:600;color:#14334b}
+[hidden]{display:none!important}
+.options label[hidden]{display:none}
+#message{font-size:clamp(20px,1.8vw,29px);color:#006963;font-weight:bold;letter-spacing:.02em}
+#switches{display:flex;gap:5px;flex-wrap:wrap}
+#switches button{font-size:16px;padding:5px 12px;font-weight:bold}
+#switches button[aria-pressed=true]{background:#075962;color:white;border-color:#075962}
+#path{font-size:17px;font-weight:bold}
+#algorithm{margin-bottom:5px}
+#statistics{overflow-x:auto}
+#statistics table{table-layout:auto;width:100%;margin-top:6px}
+#statistics td,#statistics th{white-space:nowrap}
+#statistics td.notReported{color:#526a7b;font-weight:normal}
+#statistics button{color:#006963;background:#eff7f6;border-color:#9ccbc7;padding:0 10px;font-weight:bold}
+#statistics button[aria-pressed=true]{background:#075962;color:white;border-color:#075962}
+#statistics tr.chosen td{background:#eef9f7}
+.results .options{gap:11px}
+.results header{gap:8px}
+.results #case{font-size:16px}
+.results .flag{display:none}
+.results .kicker{font-size:15px}
+@media(min-width:861px) and (max-width:1140px){
+  .results h1{font-size:22px}.results #message{font-size:20px}
+  .results .options,.results .row{gap:7px}.results .options label{font-size:14px}
+  .results #count{font-size:16px}.results #statistics th,.results #statistics td{padding:5px 6px}
+}
+table{width:100%;border-collapse:collapse;text-align:right;table-layout:fixed;margin-top:10px;font-size:18px}
+td,th{padding:9px 10px;overflow-wrap:anywhere}
+td{border-bottom:1px solid #e5edf1}
+th{background:#edf4f7;color:#284b60;font-weight:bold;font-size:16px}
+td:first-child,th:first-child{text-align:left}
+td:last-child{color:#006f6b;font-weight:700}
+td.empty{text-align:center;color:#546d7d;font-weight:400;padding:16px}
+@media(min-width:861px) and (max-height:980px){
+  main{padding:11px 2.5vw}header{margin-bottom:10px}h1{font-size:26px}
+  .card{padding:12px 18px;margin-bottom:10px}.panel{margin-top:8px}
+  .nav{padding-top:8px}
+  canvas{height:clamp(240px,calc(100vh - 460px),460px)}td,th{padding:6px 10px}
+  table{margin-top:7px}
+}
+@media(min-width:861px) and (max-height:780px){
+  main{padding:8px 2vw}h1{font-size:24px;margin-top:0}.card{padding:9px 17px}
+  .nav{padding-top:5px}td,th{padding:4px 8px}.chartTitle{min-height:27px}
+  canvas{height:clamp(224px,calc(100vh - 427px),380px)}
+}
+@media(max-width:1120px){
+  .options{gap:10px}.options label{font-size:15px}
+  .panel{gap:12px}
+}
+@media(max-width:860px){
+  .card{padding:14px}.panel{grid-template-columns:minmax(0,1fr);gap:10px}
+  canvas{height:300px}
+  #statistics table,#statistics tbody{display:block}
+  #statistics thead{display:none}
+  #statistics tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));padding:7px 0;border-top:1px solid #d7e5eb}
+  #statistics td{display:flex;align-items:center;justify-content:space-between;padding:5px 8px;gap:6px;border:0}
+  #statistics td::before{content:attr(data-col);color:#476377;font-size:14px;font-weight:normal}
+  #statistics tr.chosen{background:#eef9f7}
+}
+@media(max-width:550px){
+  h2{font-size:17px}td,th{font-size:14px;padding:8px 2px}
+  td:first-child .mark,th span{display:none}
+  th:first-child{width:24%}th:nth-child(2){width:22%}
+  .units span{display:none}
+  .units,.flag,.kicker,select,#hover{font-size:14px}
+  #count,#clock,#now{font-size:16px}
+  .options{gap:8px}.options label{font-size:14px;gap:3px}
+  .nav{gap:6px}.nav button{font-size:14px;min-width:56px;padding:7px 5px}
+  .card{padding:10px}.read{font-size:14px;gap:6px 13px}
+  #statistics td,#statistics td::before{font-size:14px}
+  #statistics td{padding:4px 3px}
+  #statistics tr{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}
+  #statistics td::before{font-size:13px}
+  .chartTitle:has(#hover:not(:empty)) h2{display:none}
+}
+@media(max-width:360px){
+  #statistics tr{grid-template-columns:1fr}
+  #statistics td{padding:3px 5px}
+}
+</style>
+<main>
+<header>
+  <div><div class="kicker">诺索尔特机场 · EGWU · Vaisala CL31</div><h1>后向散射回波与云底探测</h1></div>
+  <output id="message" aria-label="算法生成云组" hidden></output>
+  <select id="case" aria-label="选择观测窗口（UTC）"></select>
+</header>
+<section class="card">
+  <div class="row">
+    <div><strong id="count"></strong><span class="flag" id="flag"></span></div>
+    <div class="options">
+      <label><input type="checkbox" id="echo" checked>回波底图</label>
+      <label><input type="checkbox" id="h1" checked>第一云底</label>
+      <label><input type="checkbox" id="h2" checked>第二云底</label>
+      <label><input type="checkbox" id="h3" checked>第三云底</label>
+      <label hidden id="baseToggle"><input type="checkbox" id="bases" checked>入报云底</label>
+      <label><input type="checkbox" id="bands" checked>取样带 ±60 m</label>
+      <label><input type="checkbox" id="full">全高度</label>
+    </div>
+  </div>
+  <div class="panel">
+    <div>
+      <div class="row chartTitle"><h2>时间—高度回波</h2><output id="hover"></output></div>
+      <canvas id="heat" aria-label="回波热力图，纵轴为高度，横轴为 UTC 时间。点击或拖动选择时刻，悬停读取回波。"></canvas>
+    </div>
+    <div>
+      <div class="row chartTitle"><h2>垂直廓线</h2><strong id="clock"></strong></div>
+      <canvas id="profile" aria-label="所选时刻的原始垂直回波廓线，纵轴为高度，横轴为回波强度"></canvas>
+    </div>
+  </div>
+  <div id="issue" class="status" hidden><i class="key" style="background:#bc92ff"></i>疑似垂直能见度　<i class="key" style="background:#ec6659"></i>仪器异常</div>
+  <div class="nav">
+    <button id="prev">上一次</button>
+    <input type="range" min="0" step="1" value="0" id="sample" aria-label="按观测次序切换廓线">
+    <button id="next">下一次</button>
+    <span id="now"></span>
+  </div>
+</section>
+<section class="card">
+  <div id="algorithm" hidden>
+    <div class="row">
+      <div id="switches" role="group" aria-label="查看计算结果">
+        <button data-part="layers" aria-pressed="true">候选层</button>
+        <button data-part="groups" aria-pressed="false">分组与 GMM</button>
+        <button data-part="hits" aria-pressed="false">单次回波</button>
+      </div>
+      <div id="path"></div>
+    </div>
+    <div id="statistics" aria-live="polite"></div>
+  </div>
+  <div id="instant">
+  <div class="row"><h2>云底回波增强量</h2><span class="units">Δβ = 上方<span>中位数</span> − 下方<span>中位数</span>（10⁻⁶ m⁻¹ sr⁻¹）</span></div>
+  <table>
+    <thead><tr><th><span>探测</span>顺序</th><th>高度 (m)</th><th>下方<span>中位数</span></th><th>上方<span>中位数</span></th><th><span>增强量 </span>Δβ</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  </div>
+  <div class="row">
+    <details><summary>仪器状态</summary><div class="read" id="read" aria-live="polite"></div></details>
+    <span id="deltaUnit" class="units" hidden>Δβ 单位　10⁻⁶ m⁻¹ sr⁻¹</span>
+  </div>
+</section>
+</main>
+<script id="data" type="application/json">__CL31_DATA__</script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id), pack=JSON.parse(el('data').textContent);
+const ink='#122f48', gray='#355267';
+// 页面图例、表格和两个画布共享同一组空心符号。细暗边让白色轮廓在亮底上仍然可见。
+const shapes=[
+  'M4.5 0A4.5 4.5 0 1 1-4.5 0A4.5 4.5 0 1 1 4.5 0Z',
+  'M0 -5.8L5.6 4.5H-5.6Z',
+  'M0 -5.7L5.7 0 0 5.7-5.7 0Z'
+];
+const paths=shapes.map(d=>new Path2D(d));
+const outlines=[[3.1,'#102a40'],[1.75,'#ffffff']];
+function marker(k){
+  return '<svg class="mark" aria-hidden="true" viewBox="-8 -8 16 16" fill="none" stroke-linejoin="round">'+
+    outlines.map(([width,c])=>'<path d="'+shapes[k-1]+'" stroke="'+c+'" stroke-width="'+width+'"/>').join('')+'</svg>';
+}
+for(const k of [1,2,3])el('h'+k).insertAdjacentHTML('afterend',marker(k));
+const timeString=(s,sec=true)=>new Date(t0+s*1000).toISOString().slice(11,sec?19:16);
+const hx=v=>Math.asinh(v/pack.soft), lut=pack.palette;
+const vmin=hx(pack.ticks[0]),vmax=hx(pack.ticks.at(-1));
+const asPct=v=>Math.max(0,Math.min(1,(hx(v)-vmin)/(vmax-vmin)));
+const color=v=>v==null?'#e3e7ec':lut[Math.min(lut.length-1,Math.floor(asPct(v)*lut.length))];
+const fmt=(v,n=2)=>v==null?'—':v.toFixed(n);
+const labels=['第一云底','第二云底','第三云底'];
+const valid=q=>q==='CLOUD'||q==='NO_DETECTION';
+let win,t0,idx,topM,heatBox;
+let part='layers',focusId=null;
+function showResults(){
+  const sol=win.solution;
+  focusId=null;
+  el('algorithm').hidden=!sol;
+  el('message').hidden=!sol;
+  el('baseToggle').hidden=!sol;
+  el('instant').hidden=!!sol && part!=='hits';
+  el('deltaUnit').hidden=true;
+  if(!sol)return;
+  document.body.classList.add('results');
+  document.title='云层识别与回波诊断 · 试算';
+  document.querySelector('h1').textContent='云层识别与回波诊断';
+  document.querySelector('.kicker').textContent='EGWU  ·  CL31  ·  样例试算';
+  el('message').textContent=sol.message;
+  el('path').textContent=['切片','分组','候选层','入报'].map((s,i)=>s+' '+sol.counts[i]).join('  →  ');
+  document.querySelectorAll('[data-part]').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.part===part));
+  const panel=el('statistics');
+  panel.hidden=part==='hits';
+  if(panel.hidden)return;
+  const byLayer=part==='layers';
+  const heads=byLayer?['候选层','来源组','云底（m）','高度点','命中次数','覆盖率','云量','Δβ 中位数','正增强比例','入报云组']:
+    ['分组','组底（m）','高度点','命中次数','覆盖率','GMM 分层','跳过原因'];
+  const lines=sol[part].map(row=>{
+    const common=[fmt(row.height,1),row.points,row.hits,fmt(row.cover)+'%'];
+    const beta=row.contrast==null?'—':(row.contrast>0?'+':'')+fmt(row.contrast,3);
+    const amount=row.okta?row.amount+' '+row.okta+'/8':'0/8';
+    const cols=byLayer?['L'+row.index,'G'+row.group,...common,amount,beta,
+      row.positive==null?'—':fmt(row.positive)+'%',row.reported?row.code:'未入报']:
+      ['G'+row.index,...common,row.ncomp<0?'未执行':row.ncomp===1?'保留 1 层':'拆为 '+row.ncomp+' 层',row.reason||'—'];
+    cols[0]='<button aria-pressed="false" aria-label="筛选 '+cols[0]+' 探测点" data-focus="'+row.index+'">'+cols[0]+'</button>';
+    return '<tr>'+cols.map((value,k)=>'<td data-col="'+heads[k]+'"'+(k===cols.length-1&&(!byLayer||!row.reported)?' class="notReported"':'')+'>'+value+'</td>').join('')+'</tr>';
+  });
+  panel.innerHTML=lines.length?'<table><thead><tr>'+heads.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+lines.join('')+'</tbody></table>':
+    '<p class="units">有效观测中未检出云底</p>';
+  el('deltaUnit').hidden=!(byLayer&&lines.length);
+}
+document.querySelectorAll('[data-part]').forEach(btn=>btn.onclick=()=>{part=btn.dataset.part;showResults();drawHeat()});
+el('statistics').onclick=e=>{
+  const clicked=e.target.closest('[data-focus]');
+  if(!clicked)return;
+  const id=Number(clicked.dataset.focus);
+  focusId=focusId===id?null:id;
+  for(const btn of el('statistics').querySelectorAll('button')){
+    const current=focusId===Number(btn.dataset.focus);
+    btn.setAttribute('aria-pressed',String(current));
+    btn.closest('tr').classList.toggle('chosen',current);
+  }
+  drawHeat();
+};
+function prepare(id,right){
+  const canvas=el(id),w=canvas.clientWidth,h=canvas.clientHeight,d=window.devicePixelRatio||1;
+  const l=w<350?39:48,r=w-right,b=h-34,t=29;
+  canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);
+  const ctx=canvas.getContext('2d');ctx.scale(d,d);
+  ctx.font=(w<350?14:16)+'px '+getComputedStyle(canvas).fontFamily;
+  ctx.textBaseline='middle';
+  const y=v=>b-(b-t)*v/topM;
+  const line=(x1,y1,x2,y2,c,width=1,dash=[])=>{
+    ctx.beginPath();ctx.strokeStyle=c;ctx.lineWidth=width;ctx.setLineDash(dash);
+    ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);
+  };
+  const text=(v,x,y,c=gray,align='left')=>{ctx.fillStyle=c;ctx.textAlign=align;ctx.fillText(v,x,y)};
+  const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
+  function axis(){
+    text("高度（米）",l-5,11);
+    if(id==='profile'||el('echo').checked)text('β（10⁻⁶ m⁻¹ sr⁻¹）',w-4,11,ink,'right');
+    const inc=[50,100,200,250,400,500,1000,1500].find(v=>topM/v<=7);
+    for(let z=0;z<=topM;z+=inc){
+      line(l,y(z),r,y(z),id==='heat'?'#112f471f':'#dde6eb');
+      text(String(z),l-7,y(z),gray,'right');
+    }
+  }
+  return {ctx,l,r,b,t,w,h,y,line,text,rect,axis};
+}
+function point(ctx,x,y,k,scale=1){
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.lineJoin='round';
+  for(const [width,c] of outlines){
+    ctx.lineWidth=width;ctx.strokeStyle=c;ctx.stroke(paths[k-1]);
+  }
+  ctx.restore();
+}
+function drawHeat(){
+  const width=el('heat').clientWidth, bases=win.solution&&el('bases').checked?
+    win.solution.layers.filter(a=>a.reported&&a.height<=topM):[];
+  const labelSpace=bases.length&&width>=480?72:0;
+  const {ctx,l,r,b,t,w,y,line,text,rect,axis}=prepare('heat',(width<425?55:71)+labelSpace);
+  heatBox={l,r,t,b};
+  const x=sec=>l+(r-l)*sec/pack.duration,step=(b-t)*20/topM;
+  rect(l,t,r-l,b-t,'#e3e7ec');
+  ctx.save();ctx.beginPath();ctx.rect(l,t,r-l,b-t);ctx.clip();
+  const showEcho=el('echo').checked;
+  win.seconds.forEach((sec,i)=>{
+    const left=x(win.cells[0][i]),width=x(win.cells[1][i])-left;
+    if(!showEcho)rect(left,t,width+.45,b-t,'#163753');
+    for(let j=0;showEcho&&j<win.z.length && win.z[j]-10<topM;j++){
+      rect(left,y(win.z[j]+10),width+.45,step+.45,color(win.beta[i][j]));
+    }
+    if(!valid(win.qc[i]))rect(left,t,width+.4,6,win.qc[i].includes('INSTRUMENT')?'#ec6659':'#bc92ff');
+  });
+  ctx.restore();axis();
+  const nt=w<480?3:6;
+  for(let i=0;i<=nt;i++){
+    const sec=i*pack.duration/nt;
+    line(x(sec),t,x(sec),b,showEcho?'#112f471c':'#ffffff1f');
+    text(timeString(sec,false),x(sec),b+17,gray,'center');
+  }
+  const cx=x(win.seconds[idx]);
+  line(cx,t,cx,b,'#10283dbc',3);line(cx,t,cx,b,'#ffffff',1.5,[5,4]);
+  let last=b-7;
+  for(const layer of bases){
+    const yy=y(layer.height),ly=Math.min(last,yy);
+    line(l,yy,r,yy,'#ffffffcc',3,[7,4]);line(l,yy,r,yy,'#152b45',1.6,[7,4]);
+    if(labelSpace){
+      line(r,yy,r+9,ly,gray);
+      text(Math.round(layer.height)+' m',r+12,ly,ink);
+    }
+    last=ly-20;
+  }
+  win.hits.forEach((layer,i)=>layer.forEach(hit=>{
+    const [k,height]=hit;
+    if(focusId!==null && hit[part==='layers'?7:8]!==focusId)return;
+    if(height<=topM&&el('h'+k).checked)point(ctx,x(win.seconds[i]),y(height),k,Math.min(1,Math.max(.61,(r-l)/750)));
+  }));
+  if(showEcho){
+    const bx=r+labelSpace+(w<425?10:17),bw=w<425?13:Math.min(24,Math.round((b-t)*.075));
+    const gradient=ctx.createLinearGradient(0,b,0,t);
+    lut.forEach((rgb,i)=>gradient.addColorStop(i/(lut.length-1),rgb));
+    rect(bx,t,bw,b-t,gradient);
+    ctx.strokeStyle='#182e41';ctx.lineWidth=.85;ctx.strokeRect(bx,t,bw,b-t);
+    for(const n of pack.ticks){
+      const yy=b-(b-t)*asPct(n);
+      line(bx+bw-4,yy,bx+bw,yy,ink,1.2);
+      text(String(n),bx+bw+5,yy);
+    }
+  }
+}
+function drawProfile(){
+  const {ctx,l,r,b,t,w,y,line,text,rect,axis}=prepare('profile',14);
+  const beta=win.beta[idx],visible=beta.filter((v,j)=>v!=null&&win.z[j]<=topM);
+  const low=Math.min(0,...visible),high=Math.max(0,...visible),span=Math.max(.1,high-low);
+  const step=[1,2,2.5,5,10].map(m=>m*10**Math.floor(Math.log10(span/4))).find(d=>d>=span/4);
+  const a=Math.min(-.05*span,low-.06*span),end=high+Math.max(.17,96/(r-l-77))*span;
+  const x=v=>l+(v-a)/(end-a)*(r-l), points=win.hits[idx].filter(([k,h])=>h<=topM&&el('h'+k).checked);
+  rect(l,t,r-l,b-t,'#f9fbfc');axis();
+  for(let i=Math.ceil(a/step);i<=Math.floor(end/step);i++){
+    const value=Number((i*step).toPrecision(5));
+    if(x(value)>r-1||value>high+.15*span)continue;
+    line(x(value),t,x(value),b,i===0?'#92aab9':'#e4edf1');
+    text(String(value),x(value),b+17,gray,'center');
+  }
+  ctx.save();ctx.beginPath();ctx.rect(l,t,r-l,b-t);ctx.clip();
+  for(const [,h] of points){
+    if(el('bands').checked){
+      rect(l,y(h+60),r-l,y(h)-y(h+60),'#dc772421');
+      rect(l,y(h),r-l,y(h-60)-y(h),'#2375a51c');
+    }
+    line(l,y(h),r,y(h),'#24465d99',1,[4,3]);
+  }
+  for(let j=1;j<win.z.length;j++){
+    if(beta[j]!==null&&beta[j-1]!==null)line(x(beta[j-1]),y(win.z[j-1]),x(beta[j]),y(win.z[j]),'#07697a',1.9);
+  }
+  if(el('bands').checked)for(const [,h] of points){
+    win.z.forEach((z,j)=>{
+      if(z>=h-60&&z<h+60&&beta[j]!==null){
+        point(ctx,x(beta[j]),y(z),1,.53);
+      }
+    });
+  }
+  ctx.restore();
+  const yy=points.map(p=>y(p[1]));
+  for(let i=0;i<yy.length;i++)yy[i]=Math.min(yy[i],i===0?b-10:yy[i-1]-20);
+  for(let i=yy.length-1;i>=0;i--)yy[i]=Math.max(yy[i],i===yy.length-1?t+10:yy[i+1]+20);
+  points.forEach(([k,h],i)=>{
+    if(yy[i]!==y(h))line(r-87,y(h),r-77,yy[i],gray);
+    rect(r-77,yy[i]-10,77,20,'#ffffffee');
+    point(ctx,r-68,yy[i],k);text(Math.round(h)+' m',r-4,yy[i],ink,'right');
+  });
+}
+function draw(){
+  topM=el('full').checked?7700:win.top;
+  drawHeat();drawProfile();
+  const s=timeString(win.seconds[idx]),points=win.hits[idx];
+  el('clock').textContent=s+' UTC';
+  el('now').textContent=(idx+1)+' / '+win.seconds.length;
+  el('sample').value=idx;
+  el('sample').style.setProperty('--pos',100*idx/Math.max(1,win.seconds.length-1)+'%');
+  el('sample').setAttribute('aria-valuetext',s+' UTC');
+  el('prev').disabled=idx===0;el('next').disabled=idx===win.seconds.length-1;
+  const [tau,pulse,light,tilt]=win.aux[idx];
+  el('read').innerHTML=[['观测状态',pack.qc[win.qc[idx]]],['窗口透过率',fmt(tau,0)+'%'],
+    ['脉冲能量',fmt(pulse,0)+'%'],['背景光',fmt(light,1)+' mV'],['倾角',fmt(tilt,0)+'°']]
+    .map(([k,v])=>'<span>'+k+'　<b>'+v+'</b></span>').join('');
+  el('rows').innerHTML=points.map(([k,h,ft,below,above,delta,status])=>
+    '<tr><td>'+marker(k)+labels[k-1]+'</td><td>'+fmt(h,1)+'</td><td>'+fmt(below)+'</td><td>'+fmt(above)+'</td><td>'+(delta==null?status:(delta>0?'+':'')+fmt(delta))+'</td></tr>'
+    ).join('')||'<tr><td class="empty" colspan="5">'+(valid(win.qc[idx])?'未检出云底':pack.qc[win.qc[idx]]+'，已排除')+'</td></tr>';
+}
+function choose(){
+  win=pack.cases[+el('case').value];idx=win.selected;
+  t0=Date.parse(win.start.replace(' ','T')+'Z');
+  el('hover').textContent='';
+  el('sample').max=win.seconds.length-1;el('full').checked=false;
+  el('count').textContent='有效观测 '+win.qc.filter(valid).length+' / '+win.seconds.length+'　云底点 '+win.hits.flat().length;
+  el('flag').textContent=win.ready?'达标':'未达标';
+  el('flag').classList.toggle('bad',!win.ready);
+  el('issue').hidden=win.qc.every(valid);
+  showResults();
+  draw();
+}
+function go(i){idx=Math.max(0,Math.min(win.seconds.length-1,i));draw()}
+pack.cases.forEach((c,i)=>el('case').add(new Option(c.start.slice(0,16)+'–'+c.end.slice(c.start.slice(0,10)===c.end.slice(0,10)?11:5,16)+' UTC　'+c.label,i)));
+el('case').onchange=choose;
+el('sample').oninput=e=>go(+e.target.value);
+el('prev').onclick=()=>go(idx-1);el('next').onclick=()=>go(idx+1);
+for(const id of ['echo','h1','h2','h3','bands','full','bases'])el(id).onchange=draw;
+function locate(e,select){
+  const box=el('heat').getBoundingClientRect(),{l,r,t,b}=heatBox;
+  const px=e.clientX-box.left,py=e.clientY-box.top;
+  if(px<l||px>r||py<t||py>b){el('hover').textContent='';return}
+  const sec=(px-l)/(r-l)*pack.duration;
+  const i=win.cells[1].findIndex((s,j)=>sec>=win.cells[0][j]&&sec<=s);
+  if(i<0){el('hover').textContent="此时段缺测";return}
+  const j=Math.min(win.z.length-1,Math.floor((b-py)/(b-t)*topM/20));
+  el('hover').textContent=timeString(win.seconds[i])+'　'+win.z[j]+' m　β = '+fmt(win.beta[i][j]);
+  if(select&&i!==idx)go(i);
+}
+el('heat').onpointerdown=e=>{el('heat').setPointerCapture(e.pointerId);locate(e,true)};
+el('heat').onpointermove=e=>locate(e,(e.buttons&1)===1);
+el('heat').onpointerleave=()=>{el('hover').textContent=''};
+choose();
+new ResizeObserver(draw).observe(el('heat'));
+</script>
+</html>

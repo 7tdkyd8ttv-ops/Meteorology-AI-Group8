@@ -1,0 +1,7 @@
+{
+  "command": ".venv/Scripts/python.exe -B -X utf8 experiments/run_experiment.py --all",
+  "start_utc": "2026-12-18T12:16:10+00:00",
+  "end_utc": "2026-12-18T12:18:22+00:00",
+  "wall_seconds": 131.75,
+  "exit_code": 0
+}

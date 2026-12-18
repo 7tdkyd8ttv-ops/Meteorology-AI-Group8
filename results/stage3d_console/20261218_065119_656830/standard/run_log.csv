@@ -1,0 +1,4 @@
+﻿window_id,station,valid,status,skip_reason,elapsed_s,warnings,error,echo_status,echo_error
+EGWU_20261102_0450,EGWU,2026-11-02 04:50,OK,,0.151,,,OK,
+EGWU_20261102_0550,EGWU,2026-11-02 05:50,OK,,0.0609,,,NO_HITS,
+EGWU_20261111_1350,EGWU,2026-11-11 13:50,OK,,0.1061,,,OK,

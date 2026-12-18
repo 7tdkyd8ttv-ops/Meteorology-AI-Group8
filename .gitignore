@@ -1,0 +1,33 @@
+# Local runtimes and machine state
+/.venv/
+/.runtime/
+/venv/
+/ampycloud/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.env
+.env.*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+~$*
+*.log
+*.tmp
+*.part
+# Private or reproducible outputs
+/AGENTS.md
+/agent.md
+/tmp/
+/figures/
+/delivery/*.zip
+/*.pdf
+*交接*
+*组内*
+/results/selected_windows/
+/results/backscatter/custom/
+/results/stage3d_console/.working-*
+/reproduction/

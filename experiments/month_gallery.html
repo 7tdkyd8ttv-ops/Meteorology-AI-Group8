@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>整月云层诊断 · EGWU</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#123349;--accent:#046963;--rule:#c7dae2;--font:"Times New Roman","SimSun","宋体",serif}
+body{margin:0;font:17px/1.35 var(--font);color:var(--ink);background:#f1f5f7}
+header{background:var(--ink);color:#fff;border-bottom:3px solid #308e8b}
+.wrap{width:min(98%,1640px);margin:auto;padding:0 12px}
+.line,nav,.group{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.line{justify-content:space-between}
+header .line{min-height:56px;padding-block:8px}
+h1{font-size:23px;display:inline;margin:0 12px 0 0}header span{color:#b7e1dc}
+a{text-decoration:none;color:inherit}button,select,a{font:inherit}
+button,select,header a{background:#fff;color:var(--ink);border:1px solid var(--rule);border-radius:6px;cursor:pointer;padding:6px 11px}
+header a{color:white;background:none;border-color:#638394;padding:5px 12px;font-size:16px}
+button:hover:enabled,select:hover{border-color:var(--accent);background:#effaf9}
+header a:hover{background:#25546a}
+button[aria-pressed=true],button[aria-pressed=true]:hover{background:#075c61;border-color:#075c61;color:#fff}
+button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:3px solid #3ab4a7;outline-offset:2px}
+.controls{padding:10px 0 8px}
+#filter{font-weight:bold;color:var(--accent)}
+#time{font-weight:bold}#count{color:#425f72;min-width:85px;text-align:center}
+nav{gap:6px;padding-bottom:9px}nav button{font-size:16px;padding:5px 13px}
+#state{margin-left:auto;font-weight:bold;color:var(--accent)}
+#viewer{display:grid;place-items:center;min-height:240px}
+#viewer a{display:block;max-width:100%}
+img{display:block;max-width:100%;width:auto;height:auto;max-height:calc(100vh - 176px);background:#fff;border:1px solid var(--rule);box-shadow:0 2px 6px #18395309;cursor:zoom-in}
+#viewer:fullscreen{background:#102838}
+#viewer:fullscreen img{max-height:100vh;max-width:100vw}
+[hidden]{display:none!important}
+@media(max-width:1100px){.wrap{padding:0 7px}button,select{padding:6px 8px}nav button{padding:5px 8px}#state{font-size:16px}}
+@media(max-width:900px){#state{margin-left:0}.group,nav{gap:6px}img{max-height:none}h1{font-size:21px}header a{font-size:15px;padding:4px 8px}.wrap{padding:0 5px}#viewer{min-height:0}body{font-size:16px}nav button{font-size:15px}header span{font-size:15px}}
+</style>
+<header>
+ <div class="wrap line">
+  <div class="group"><h1>整月云层诊断</h1><span>EGWU　·　CL31　·　2026 年 11 月</span></div>
+  <div class="group">
+   <a href="全月诊断图索引.csv" download>图件索引</a>
+   <a id="monthly" href="output/pdf/EGWU_202611_整月综合诊断图册.pdf" target="_blank" rel="noopener">整月图册</a>
+   <a id="daily" target="_blank" rel="noopener">当日图册</a>
+   <a id="download" download>保存原图</a>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+ <div class="line controls">
+  <div class="group">
+   <select id="filter" aria-label="筛选条件"></select>
+   <select id="day" aria-label="日期"></select>
+   <select id="time" aria-label="报文时刻（UTC）"></select>
+  </div>
+  <div class="group">
+   <button id="prev">上一时刻</button><span id="count"></span><button id="next">下一时刻</button><button id="full">全屏</button>
+  </div>
+ </div>
+ <nav id="tabs" aria-label="图件类型"></nav>
+ <div id="viewer"><a id="direct" target="_blank" rel="noopener"><img alt="" id="pic" width="4800" height="2700"></a>
+ <span hidden role="alert" id="issue">未能读取原图，请检查逐窗图件目录。</span></div>
+</main>
+<script id="data" type="application/json">__MONTH_DATA__</script>
+<script>
+'use strict';
+const $=k=>document.getElementById(k),all=JSON.parse($('data').textContent);
+const titles=['未运行诊断','原始探测点','云层切片','云层分组','最终分层','综合诊断','回波与廓线','分组合并对照','GMM 拆层对照'];
+const modes=[
+ ['全部时刻',r=>true],['识别成功',r=>r.ok],['分组合并',r=>r.ids.includes(7),7],
+ ['GMM 拆层',r=>r.ids.includes(8),8],['单层云',r=>r.count==='1',4],
+ ['多层云',r=>Number(r.count)>1,4],['六层云',r=>r.count==='6',4],
+ ['未检出云底',r=>r.ok&&!r.hits],['有探测点的 NCD',r=>r.label==='NCD'&&r.hits>0],
+ ['未运行',r=>!r.ok,0],['回波取样不足',r=>r.limited>0,6],['运行警告',r=>r.warning]
+];
+let records=all,idx=0,current=5;
+for(const [k,[name,match]] of modes.entries())$('filter').add(new Option(name+'　'+all.filter(match).length,k));
+function fill(node,entries){
+ node.replaceChildren(...entries.map(([name,k])=>new Option(name,k)));
+}
+function choose(i){
+ if(i<0||i>=records.length)return;
+ idx=i;
+ const r=records[i],day=r.stamp.slice(0,10);
+ if($('day').value!==day||!$('time').options.length){
+  $('day').value=day;
+  fill($('time'),records.flatMap((x,k)=>x.stamp.startsWith(day)?[[x.stamp.slice(11)+' UTC',k]]:[]));
+ }
+ $('time').value=String(i);
+ $('prev').disabled=i===0;$('next').disabled=i===records.length-1;
+ $('count').textContent=(i+1)+' / '+records.length;
+ const code=r.ids.includes(current)?current:(r.ok?5:0);
+ const n=r.ids.indexOf(code),file=r.files[n];
+ $('tabs').replaceChildren();
+ for(const id of r.ids){
+  const b=document.createElement('button');b.textContent=titles[id];b.dataset.type=id;
+  b.setAttribute('aria-pressed',String(id===code));
+  b.onclick=()=>{current=id;choose(idx)};
+  $('tabs').append(b);
+ }
+ const info=document.createElement('span');info.id='state';info.textContent=r.label;$('tabs').append(info);
+ $('issue').hidden=true;$('pic').hidden=false;
+ $('pic').alt=r.stamp+' UTC　'+titles[code];$('pic').src=file;
+ $('direct').href=file;$('download').href=file;$('download').download=r.key+'_'+titles[code]+'.png';
+ $('daily').href=r.daybook+'#page='+(r.first+n);
+ $('monthly').href='output/pdf/EGWU_202611_整月综合诊断图册.pdf#page='+r.number;
+ if(location.protocol==='file:'||location.protocol==='http:'||location.protocol==='https:'){
+  try{history.replaceState(null,'','#'+r.key+'/'+code)}catch{}
+ }
+}
+function filter(key,kind){
+ const [,fn,preferred]=modes[Number($('filter').value)];
+ records=all.filter(fn);
+ const days=[...new Set(records.map(x=>x.stamp.slice(0,10)))];
+ fill($('day'),days.map(s=>[s,s]));$('time').replaceChildren();
+ current=kind??preferred??5;
+ const k=records.findIndex(r=>r.key===key);
+ choose(Math.max(0,k));
+}
+$('pic').onerror=()=>{$('pic').hidden=true;$('issue').hidden=false};
+$('filter').onchange=()=>filter(records[idx].key);
+$('day').onchange=()=>{$('time').replaceChildren();choose(records.findIndex(v=>v.stamp.startsWith($('day').value)))};
+$('time').onchange=e=>choose(+e.target.value);
+$('prev').onclick=()=>choose(idx-1);$('next').onclick=()=>choose(idx+1);
+$('full').onclick=async()=>{try{await $('viewer').requestFullscreen()}catch{$('direct').click()}};
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('select')||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowLeft')choose(idx-1);
+ if(e.key==='ArrowRight')choose(idx+1);
+});
+const [key,which]=location.hash.slice(1).split('/');
+filter(key||all.find(r=>r.ok).key,which?Number(which):undefined);
+</script>
+</html>

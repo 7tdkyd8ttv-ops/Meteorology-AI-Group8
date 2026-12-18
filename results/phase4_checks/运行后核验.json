@@ -1,0 +1,129 @@
+{
+  "checked_at_utc": "2026-12-18T12:20:39+00:00",
+  "status": "PASS",
+  "unchanged_input_and_source_files": 751,
+  "candidates": 1438,
+  "successful": 1362,
+  "skipped": 76,
+  "skip_reason_counts": {
+    "QC_SHORTAGE": 68,
+    "RAW_SHORTAGE": 7,
+    "NO_RAW_DATA": 1
+  },
+  "code_status": {
+    "OK": 1362,
+    "INSUFFICIENT_DATA": 45,
+    "NO_OBSERVATION": 31
+  },
+  "echo_status": {
+    "OK": 1039,
+    "NO_HITS": 323,
+    "SKIPPED": 76
+  },
+  "errors": 0,
+  "echo_errors": 0,
+  "warnings": [
+    {
+      "valid": "2026-11-20 00:20",
+      "message": "OVC001",
+      "observed_ft": [
+        150.0,
+        210.0
+      ],
+      "layers": 1
+    },
+    {
+      "valid": "2026-11-28 08:50",
+      "message": "OVC008",
+      "observed_ft": [
+        840.0,
+        900.0
+      ],
+      "layers": 1
+    }
+  ],
+  "standard_rows": {
+    "window_summary": 1438,
+    "cloud_layers": 2148,
+    "metar_generated": 1438,
+    "cloud_groups": 2113,
+    "cloud_slices": 2271,
+    "point_assignments": 87720,
+    "run_log": 1438
+  },
+  "matched_bilingual_cells": 1627593,
+  "effective_observations": 81565,
+  "height_points": 58532,
+  "normal_non_detection": 29188,
+  "raw_echo_status": {
+    "可计算": 58337,
+    "距离门不足": 195
+  },
+  "limited_windows": 14,
+  "limited_layers": 14,
+  "layers_without_echo": 0,
+  "layers_reported": 1323,
+  "candidate_layer_distribution": {
+    "0": 323,
+    "1": 466,
+    "2": 217,
+    "3": 196,
+    "4": 141,
+    "5": 18,
+    "6": 1
+  },
+  "reported_layer_distribution": {
+    "0": 345,
+    "1": 723,
+    "2": 282,
+    "3": 12
+  },
+  "cloud_groups_by_first_field": {
+    "OVC": 368,
+    "NCD": 345,
+    "BKN": 267,
+    "FEW": 213,
+    "SCT": 169
+  },
+  "number_of_ncd": 345,
+  "ncd_no_hits": 323,
+  "ncd_only_zero_oktas": 22,
+  "nonempty_cloud_reports": 1017,
+  "reported_codes": {
+    "BKN": 397,
+    "OVC": 380,
+    "SCT": 333,
+    "FEW": 213
+  },
+  "fewer_groups_than_slices": 138,
+  "gmm_fit_windows": 820,
+  "gmm_split_windows": 33,
+  "groups_by_ncomp": {
+    "-1": 1237,
+    "1": 843,
+    "2": 31,
+    "3": 2
+  },
+  "archived_outputs": {
+    "stage3b_samples": {
+      "checked": 10,
+      "ok": 8
+    },
+    "stage3c_samples/supplement": {
+      "checked": 2,
+      "ok": 2
+    },
+    "stage3d_console/20261218_065119_656830": {
+      "checked": 3,
+      "ok": 3
+    }
+  },
+  "unique_prior_successes": 10,
+  "successful_times_auto": 616,
+  "successful_times_nonauto": 746,
+  "mean_window_elapsed_s": 0.091703,
+  "wall_seconds": 131.75,
+  "run_results": "OK",
+  "messages_rebuilt": 1362,
+  "reference_skill_evaluated": false
+}

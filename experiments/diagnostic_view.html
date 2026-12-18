@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>云层识别四阶段 · 诺索尔特机场</title>
+<style>
+*{box-sizing:border-box}
+:root{--font:"Times New Roman",SimSun,"宋体",serif;--ink:#102f48;--teal:#006e6a;--rule:#d2e1e7;--secondary:#405e73}
+body{margin:0;background:#f1f5f7;font:17px/1.35 var(--font);color:var(--ink);font-variant-numeric:tabular-nums}
+main{max-width:1640px;padding:18px 3vw;margin:auto}
+h1,h2,p{margin:0}h1{font-size:28px}h2{font-size:20px}
+button,select,input,canvas{font:inherit;color:inherit}
+button,select{background:white;border:1px solid #b9cfd9;border-radius:7px;padding:7px 13px;cursor:pointer}
+button:hover,select:hover{border-color:var(--teal);background:#eff9f8}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #31867e;outline-offset:2px}
+button[aria-pressed=true]{background:#095a62;border-color:#095a62;color:white}
+button:disabled{opacity:.42;cursor:default}
+select{max-width:100%;font-weight:bold}
+header,.row,.bar,.actions,.switches{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,.row,.bar{justify-content:space-between}
+header{margin-bottom:13px}.site{font-size:16px;color:var(--teal);font-weight:bold}
+.frame{background:white;border:1px solid var(--rule);border-radius:12px;padding:16px 21px}
+.stage{display:flex;gap:8px;flex-wrap:wrap}
+.stage button{font-weight:bold}.stage b{font-size:16px;margin-right:7px;opacity:.82}
+#play{border-color:var(--teal);font-weight:bold;color:var(--teal);background:#f4fbfa}
+#play[aria-pressed=true]{background:#095a62;color:white}
+.box{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(326px,1fr);gap:24px;margin:16px 0 8px}
+.box>div,.side{min-width:0}
+.switches{font-size:16px;gap:16px}input{accent-color:var(--teal);margin:0}
+.switches label{display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.switches input{width:16px;height:16px}
+.status{display:flex;gap:19px;flex-wrap:wrap;color:var(--secondary)}
+.status b{color:var(--ink);font-size:19px}
+canvas{display:block;width:100%;height:clamp(330px,calc(100vh - 278px),692px);cursor:crosshair;touch-action:pan-y}
+.plotWrap{position:relative}
+.side{border-left:1px solid var(--rule);padding-left:20px}
+.side .row{min-height:31px}.minor{font-size:16px;color:var(--secondary)}
+#focus{padding:4px 8px;color:var(--teal)}
+.series{display:grid;gap:8px;margin-top:12px}
+.entry{display:block;width:100%;text-align:left;border-color:var(--rule);padding:10px 13px;border-radius:8px}
+.entry[aria-pressed=true]{background:#e9f6f4;color:var(--ink);border-color:var(--teal);box-shadow:inset 3px 0 0 var(--teal)}
+.entry .primary{display:flex;gap:10px;justify-content:space-between;align-items:center;font-weight:bold}
+.entry .primary span:first-child{display:inline-flex;align-items:center;gap:7px}
+.entry .primary strong{color:var(--teal);font-size:19px}
+.entry .primary strong.off{color:#546d7b;font-weight:400;font-size:16px}
+.entry .attr,.entry .lineage{display:flex;align-items:center;justify-content:space-between;gap:4px;color:var(--secondary);margin-top:5px;font-size:16px;flex-wrap:wrap}
+.entry .lineage{color:#0b6768;border-top:1px solid #e6eef1;padding-top:6px;font-weight:bold}
+.icon{width:17px;height:17px;flex:none}
+.scale{width:28px;height:4px;border-radius:2px;display:inline-block}
+.answer{border-top:1px solid var(--rule);margin-top:14px;padding-top:11px;font-weight:bold;color:var(--teal);font-size:21px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.answer span{font-size:16px;color:var(--secondary)}
+.readout{position:absolute;pointer-events:none;display:grid;gap:4px;padding:8px 12px;background:#fffffff5;
+ border:1px solid #b9cfd9;border-radius:6px;box-shadow:0 3px 12px #112c4215;font-size:16px}
+.readout time{font-weight:bold;color:var(--teal)}
+.readout span{display:flex;align-items:center;gap:6px}
+.foot{margin-top:15px;padding-top:12px;border-top:1px solid var(--rule)}
+#flow{font-weight:bold;font-size:18px;color:var(--teal)}
+#source{font-size:16px;color:var(--secondary)}
+.empty{padding:25px 0;color:var(--secondary)}
+[hidden]{display:none!important}
+@media(max-height:820px) and (min-width:950px){
+ main{padding:10px 2vw}h1{font-size:25px}header{margin-bottom:9px}.frame{padding:12px 18px}
+ .box{margin-top:12px;gap:16px}.entry{padding:7px 10px}.series{margin-top:9px;gap:6px}
+ .side{padding-left:15px}.foot{margin-top:9px;padding-top:9px}
+ .entry .attr,.entry .lineage{margin-top:3px}.answer{margin-top:8px;padding-top:7px}
+ canvas{height:clamp(290px,calc(100vh - 253px),560px)}
+}
+@media(max-width:1150px){.stage button,.actions button{padding:7px 9px}.box{gap:14px}.status{gap:11px}.switches{gap:10px}.side{padding-left:14px}.entry .attr,.entry .lineage{font-size:15px}}
+@media(max-width:949px){main{padding:12px}.frame{padding:12px}.box{grid-template-columns:minmax(0,1fr)}.side{padding:10px 0 0;border-left:0;border-top:1px solid var(--rule)}canvas{height:350px}.series{grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr))}header{gap:7px}.actions{margin-left:auto}h1{font-size:24px}}
+@media(max-width:620px){body{font-size:16px}.stage{display:grid;grid-template-columns:1fr 1fr;width:100%}.actions{width:100%;justify-content:space-between}.actions button{padding:6px 8px}.switches,.status{font-size:15px}.row{gap:6px}.readout{gap:4px;font-size:15px}.readout .icon{width:13px;height:13px}canvas{height:296px}.status b{font-size:16px}select{width:100%;font-size:15px}#flow{font-size:16px}.foot{gap:6px}.side h2{font-size:19px}}
+</style>
+<main>
+  <header>
+    <div><div class="site">诺索尔特机场 · EGWU　/　Vaisala CL31</div><h1>云层识别四阶段</h1></div>
+    <select id="case" aria-label="选择真实观测窗口"></select>
+  </header>
+  <section class="frame">
+    <div class="bar">
+      <div class="stage" role="group" aria-label="识别阶段">
+        <button><b>01</b>原始探测点</button><button><b>02</b>云层切片</button>
+        <button><b>03</b>云层分组</button><button><b>04</b>最终分层</button>
+      </div>
+      <div class="actions">
+        <button id="back">上一步</button><button id="play" aria-pressed="false">自动演示</button>
+        <button id="next">下一步</button>
+      </div>
+    </div>
+    <div class="box">
+      <div>
+        <div class="row">
+          <div class="status" id="stats"></div>
+          <div class="switches">
+            <label id="bandsLabel"><input type="checkbox" id="bands" checked><span id="rangeText">切片范围</span></label>
+            <label id="trendLabel"><input type="checkbox" id="trend" checked>LOWESS</label>
+            <label id="basesLabel"><input type="checkbox" id="bases" checked>层底</label>
+            <label><input type="checkbox" id="feet">英尺</label>
+          </div>
+        </div>
+        <div class="plotWrap">
+          <canvas id="plot" aria-label="30 分钟云底探测及阶段归属。悬停或轻触图面查看实际 UTC 时刻和高度。"></canvas>
+          <output id="sample" class="readout" hidden></output>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="row"><h2 id="caption"></h2><button id="focus" class="minor" hidden></button></div>
+        <div id="entries" class="series"></div>
+        <div id="outcome" class="answer"></div>
+      </aside>
+    </div>
+    <div class="row foot"><div id="flow" aria-live="polite"></div><div id="source"></div></div>
+  </section>
+</main>
+<script type="application/json" id="dataset">__CASES__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), data=JSON.parse($('dataset').textContent),steps=[...document.querySelectorAll('.stage button')];
+const titles=['探测顺序','初始切片','分组归属','候选云层'];
+const labels=['第一云底','第二云底','第三云底'],amt=['零八分量','少云','少云','疏云','疏云','多云','多云','多云','满天云'];
+const shapes=['M4.5 0A4.5 4.5 0 1 1 -4.5 0A4.5 4.5 0 1 1 4.5 0Z','M0 -5.8L5.6 4.5H-5.6Z',
+ 'M0 -5.8L5.8 0 0 5.8-5.8 0Z','M-4.5 -4.5H4.5V4.5H-4.5Z','M0 5.8L5.6 -4.5H-5.6Z','M0 -5L5 -1L3 5H-3L-5 -1Z'];
+const outlines=[[3.2,'#102c42'],[1.65,'#fff']], paths=shapes.map(s=>new Path2D(s));
+function icon(i){
+ const d=shapes[(i-1)%shapes.length];
+ return '<svg class="icon" aria-hidden="true" viewBox="-8 -8 16 16" stroke-linejoin="round" fill="none">'+
+   outlines.map(([width,c])=>'<path stroke="'+c+'" stroke-width="'+width+'" d="'+d+'"/>').join('')+'</svg>';
+}
+function point(ctx,x,y,i,k=1){
+ ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.lineJoin='round';
+ for(const [width,c] of outlines){ctx.lineWidth=width;ctx.strokeStyle=c;ctx.stroke(paths[(i-1)%paths.length])}
+ ctx.restore();
+}
+let c,slide=0,selection=null,timer=null,box;
+const factor=()=>$('feet').checked?1:.3048;
+const height=v=>(v*factor()).toFixed(1)+($('feet').checked?' ft':' m');
+const timeAt=t=>new Date(Date.parse(c.valid.replace(' ','T')+':00Z')+t*1000).toISOString().slice(11,19);
+const active=()=>[null,c.slices,c.groups,c.layers][slide];
+const drawFlag=(field,val)=>{$(field+'Label').hidden=!val};
+function drawPlot(){
+ $('sample').hidden=true;
+ const canvas=$('plot'),w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1;
+ const ctx=canvas.getContext('2d'),small=w<540,fs=small?14:17;
+ canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.scale(dpr,dpr);
+ ctx.font=fs+'px '+getComputedStyle(canvas).fontFamily;ctx.textBaseline='middle';
+ const l=small?57:74,r=w-12,t=small?16:21,b=h-(small?52:62);
+ const scale=factor(),[lo,hi]=c.extent,ink='#181818';
+ const x=sec=>l+(sec+1830)/1860*(r-l),y=z=>b-(z-lo)/(hi-lo)*(b-t);
+ box={l,r,t,b,x};
+ const txt=(s,u,v,anchor='left')=>{ctx.textAlign=anchor;ctx.fillStyle=ink;ctx.fillText(s,u,v)};
+ const line=(a,q,i,j,col,th=1,dash=[])=>{
+  ctx.beginPath();ctx.moveTo(a,q);ctx.lineTo(i,j);ctx.strokeStyle=col;ctx.setLineDash(dash);
+  ctx.lineWidth=th;ctx.stroke();ctx.setLineDash([]);
+ };
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+ ctx.save();ctx.beginPath();ctx.rect(l,t,r-l,b-t);ctx.clip();
+ // 当前阶段的色带、曲线与点使用同一套真实归属，不叠加前一阶段的颜色。
+ const series=active()||[],start=x(c.obs[0]),end=x(c.obs.at(-1));
+ if($('bands').checked)for(const s of series){
+   const depth=y(s.lo)-y(s.hi);
+   ctx.fillStyle=s.color+'29';
+   ctx.fillRect(start,y(s.hi)-(depth===0?2:0),end-start,depth||4);
+ }
+ if(slide>=2&&$('bases').checked)for(const s of series){
+   line(l,y(s.base),r,y(s.base),ink,1.45,s.okta?[6,4]:[1.5,3]);
+ }
+ if($('trend').checked)for(const s of series){
+   ctx.beginPath();let prev=null;
+   for(const [u,v] of s.trend){
+     if(prev){const mid=x((prev[0]+u)/2);ctx.lineTo(mid,y(prev[1]));ctx.lineTo(mid,y(v));ctx.lineTo(x(u),y(v))}
+     else ctx.moveTo(x(u),y(v));
+     prev=[u,v];
+   }
+   ctx.lineWidth=2.3;ctx.strokeStyle=s.color;ctx.stroke();
+ }
+ for(const sec of c.miss)line(x(sec),b-18,x(sec),b-12,'#426076',1.4);
+ if(!c.points.length)txt('本窗口未检出云底',(l+r)/2,(t+b)/2,'center');
+ ctx.restore();
+ // 论文式外框与四边向内长短刻度，背景不画网格。
+ ctx.strokeStyle=ink;ctx.lineWidth=1.35;ctx.strokeRect(l,t,r-l,b-t);
+ const unit=10**Math.floor(Math.log10((hi-lo)*scale/6));
+ const step=[1,1.5,2,2.5,3,4,5,7.5,10].find(v=>v*unit>=(hi-lo)*scale/6)*unit;
+ const length=small?6:9;
+ for(let j=Math.ceil(lo*scale*5/step);j*step/5<hi*scale;j++){
+   const value=j*step/5, pos=y(value/scale),major=j%5===0,sz=major?length:length*.5;
+   line(l,pos,l+sz,pos,ink,major?1.25:.85);line(r,pos,r-sz,pos,ink,major?1.25:.85);
+   if(major)txt(String(+value.toFixed(2)),l-7,pos,'right');
+ }
+ const interval=small?600:300;
+ for(let i=-1800;i<=0;i+=interval/5){
+   const pos=x(i),major=i%interval===0,sz=major?length:length*.5;
+   line(pos,t,pos,t+sz,ink,major?1.25:.85);line(pos,b,pos,b-sz,ink,major?1.25:.85);
+   if(major)txt(String(i).replace('-','−'),pos,b+fs+1,'center');
+ }
+ txt('相对时间 Δt（s）',(l+r)/2,h-fs,'center');
+ ctx.save();ctx.translate(fs/2+1,(t+b)/2);ctx.rotate(-Math.PI/2);
+ txt('云底高度（'+($('feet').checked?'英尺':'米')+'）',0,0,'center');
+ ctx.restore();
+ const radius=Math.min(1.08,Math.max(.63,(r-l)/730));
+ for(const [index,p] of c.points.entries()){
+   ctx.globalAlpha=selection===null || selection.has(index)?1:.13;
+   point(ctx,x(p[0]),y(p[1]),p[slide+2],radius);
+ }
+ ctx.globalAlpha=1;
+}
+function relation(){
+ if(!c.points.length)return '正常未检出 '+c.miss.length+' 次';
+ if(slide===0)return '单台 CL31　·　30 分钟观测';
+ if(slide===1)return c.slices.some(r=>r.overlap)?'切片范围重叠　·　上下各扩展 10%':'切片范围互相独立';
+ const edges=slide===2?c.sg:c.gl, merge=slide===2;
+ const notes=[];
+ for(const row of c.groups){
+  const linked=edges.filter(e=>e[merge?'dst':'src']===row.name);
+  if(linked.length<2)continue;
+  const sub=linked.map(e=>e[merge?'src':'dst']+' ('+e.n+')').join(' + ');
+  const main=row.name+' ('+row.n+')';
+  notes.push(merge?sub+' → '+main:main+' → '+sub);
+ }
+ if(notes.length)return (merge?(c.groups.length<c.slices.length?'分组合并　':'局部重分配　'):'GMM 拆层　')+notes.join('　');
+ if(merge)return c.slices.length+' 个切片 → '+c.groups.length+' 个分组';
+ return c.groups.some(g=>g.ncomp>0)?'GMM 已拟合，未拆层':'各组均跳过 GMM';
+}
+function showSide(){
+ const items=slide===0?labels.map((name,j)=>{
+    const hs=c.points.filter(p=>p[2]===j+1).map(p=>p[1]);
+    return {name,i:j+1,n:hs.length,low:Math.min(...hs),high:Math.max(...hs)};
+  }).filter(r=>r.n):active();
+ $('caption').textContent=titles[slide]+'　'+items.length;
+ $('entries').replaceChildren();
+ if(!items.length)$('entries').innerHTML='<p class="empty">无有效云底点</p>';
+ for(const obj of items){
+  const button=document.createElement('button');button.className='entry';
+  button.dataset.id=obj.name;
+  const selected=c.points.map((p,i)=>p[slide+2]===obj.i?i:-1).filter(i=>i>=0);
+  const lit=selection!==null&&selected.length===selection.size&&selected.every(i=>selection.has(i));
+  button.setAttribute('aria-pressed',String(lit));
+  const linked=selection===null?0:selected.filter(i=>selection.has(i)).length;
+  let tag,attrs,extra='';
+  if(!slide){
+    tag=obj.n+' 个点';attrs='<span>'+height(obj.low)+' – '+height(obj.high)+'</span>';
+  }else{
+    tag=slide===3&&!obj.reported?'未入报':obj.code||'0 / 8';
+    attrs='<span>'+height(obj.base)+'</span><span>'+obj.n+' 点</span><span>'+obj.coverage.toFixed(1)+'%</span><span>'+obj.okta+'/8</span>';
+    if(slide===1)extra='<span><i class="scale" style="background:'+obj.color+'"></i>　起伏 '+height(obj.f)+'</span><span>'+(obj.overlap?'重叠':'独立')+'</span>';
+    if(slide===2)extra='<span>'+obj.from.join(' ＋ ')+'</span><span>命中 '+obj.count+' 次</span>';
+    if(slide===3){
+      const g=c.groups.find(a=>a.name===obj.from[0].split(' ')[0]);
+      const state=g.ncomp<0?'未拟合':g.ncomp===1?'保留 1 层':'拆为 '+g.ncomp+' 层';
+      extra='<span>'+g.name+'　GMM '+state+'</span><span>'+amt[obj.okta]+' · 命中 '+obj.count+' 次</span>';
+    }
+  }
+  button.innerHTML='<div class="primary"><span>'+icon(obj.i)+obj.name+'</span><strong class="'+(slide===3&&!obj.reported?'off':'')+'">'+tag+'</strong></div><div class="attr">'+attrs+'</div>'+
+      (extra?'<div class="lineage">'+extra+'</div>':'');
+  if(selection!==null&&!linked)button.style.opacity='.55';
+  button.onclick=()=>{pausePlayback();selection=lit?null:new Set(selected);showSide();drawPlot()};
+  $('entries').append(button);
+ }
+ $('focus').hidden=selection===null;
+ $('focus').textContent=selection===null?'':'选中 '+selection.size+' 点 · 显示全部';
+ $('outcome').hidden=slide!==3;
+ $('outcome').innerHTML='<span>入报 '+c.reported+' 层</span><b>'+c.metar+'</b>';
+ $('flow').textContent=relation();
+}
+function showReading(i,py){
+ const sec=c.obs[i],tip=$('sample');
+ const pts=c.points.filter(p=>p[0]===sec);
+ tip.innerHTML='<time>'+timeAt(sec)+' UTC</time>'+(!pts.length?'正常未检出':pts.map(p=>{
+   const k=p[slide+2];
+   return '<span>'+icon(k)+(slide?['','S','G','L'][slide]+k+'　':'')+height(p[1])+'</span>';
+ }).join(''));
+ tip.hidden=false;
+ const px=box.x(sec),width=tip.offsetWidth;
+ tip.style.left=Math.max(0,px+width+16<=box.r?px+16:px-width-16)+'px';
+ tip.style.top=Math.max(0,Math.min(box.b-tip.offsetHeight,py-tip.offsetHeight/2))+'px';
+}
+function showStage(s){
+ slide=s;
+ steps.forEach((btn,k)=>btn.setAttribute('aria-pressed',String(s===k)));
+ $('back').disabled=s===0;$('next').disabled=s===3;
+ drawFlag('bands',s>0);drawFlag('trend',s>0);drawFlag('bases',s>=2);
+ $('rangeText').textContent=['','切片范围','分组范围','云层范围'][s];
+ showSide();drawPlot();
+}
+function pausePlayback(){
+ clearInterval(timer);timer=null;
+ $('play').textContent='自动演示';$('play').setAttribute('aria-pressed','false');
+}
+function choose(){
+ pausePlayback();c=data[+$('case').value];selection=null;
+ $('stats').innerHTML='<span>有效观测 <b>'+c.nobs+' / '+c.nraw+'</b></span><span>云底点 <b>'+c.nhits+'</b></span>';
+ $('source').textContent=c.source+'　·　'+c.valid.slice(0,10)+' UTC';
+ showStage(0);
+}
+const compact=matchMedia('(max-width:560px)');
+function caseLabels(){
+ for(const [i,v] of data.entries()){
+  const short=v.start.slice(0,10)===v.valid.slice(0,10);
+  const label=v.slices.length>v.groups.length?'分组合并':v.groups.some(g=>g.ncomp>1)?'GMM 拆层':v.sg.length>v.slices.length?'局部重分配':v.metar;
+  const times=compact.matches?v.valid.slice(5):v.start+'–'+v.valid.slice(short?11:5);
+  if(!$('case').options[i])$('case').add(new Option('',i));
+  $('case').options[i].text=times+' UTC　'+label;
+ }
+}
+caseLabels();compact.addEventListener('change',caseLabels);
+$('case').onchange=choose;
+$('focus').onclick=()=>{selection=null;showSide();drawPlot()};
+steps.forEach((btn,s)=>btn.onclick=()=>{pausePlayback();showStage(s)});
+$('back').onclick=()=>{pausePlayback();showStage(Math.max(0,slide-1))};
+$('next').onclick=()=>{pausePlayback();showStage(Math.min(3,slide+1))};
+$('play').onclick=()=>{
+ if(timer!==null){pausePlayback();return}
+ if(slide===3){selection=null;showStage(0)}
+ $('play').textContent='暂停演示';$('play').setAttribute('aria-pressed','true');
+ timer=setInterval(()=>{showStage(slide+1);if(slide===3)pausePlayback()},3000);
+};
+for(const key of ['bands','trend','bases'])$(key).onchange=drawPlot;
+$('feet').onchange=()=>{showSide();drawPlot()};
+function locate(e){
+ const rect=$('plot').getBoundingClientRect(),dx=e.clientX-rect.left,dy=e.clientY-rect.top;
+ if(dx<box.l||dx>box.r||dy<box.t||dy>box.b){$('sample').hidden=true;return}
+ const t=(dx-box.l)/(box.r-box.l)*1860-1830;
+ const i=c.obs.reduce((n,x,j)=>Math.abs(x-t)<Math.abs(c.obs[n]-t)?j:n,0);
+ if(Math.abs(t-c.obs[i])>16){$('sample').hidden=true;return}
+ showReading(i,dy);
+}
+$('plot').onpointerdown=locate;
+$('plot').onpointermove=e=>{if(e.pointerType==='mouse'||e.buttons)locate(e)};
+$('plot').onpointerleave=e=>{if(e.pointerType==='mouse')$('sample').hidden=true};
+document.addEventListener('pointerdown',e=>{if(e.target!==$('plot'))$('sample').hidden=true});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')$('sample').hidden=true;
+ if(e.target.matches('input,select')||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowRight')$('next').click();
+ if(e.key==='ArrowLeft')$('back').click();
+});
+choose();
+new ResizeObserver(drawPlot).observe($('plot'));
+</script>
+</html>

@@ -1,0 +1,3 @@
+﻿window_id,station,valid,metar_cloud,skyc1,skyc2,skyc3,skyc4,skyl1,skyl2,skyl3,skyl4,status
+EGWU_20261102_0050,EGWU,2026-11-02 00:50,BKN004 SCT009,BKN,SCT,M,M,400,900,M,M,OK
+EGWU_20261102_0450,EGWU,2026-11-02 04:50,OVC058,OVC,M,M,M,5800,M,M,M,OK

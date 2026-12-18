@@ -1,0 +1,88 @@
+{
+  "utc": "2026-12-18T12:15:48.856830+00:00",
+  "passed": true,
+  "tests": {
+    "official": 74,
+    "project": 36
+  },
+  "python": "3.11.18",
+  "commit": "de86aefcff894da662bdcdefae47277e140c3e81",
+  "ampycloud": "2.0.0",
+  "default_parameters": {
+    "MPL_STYLE": "base",
+    "MSA": null,
+    "MSA_HIT_BUFFER": 1500,
+    "MAX_HITS_OKTA0": 3,
+    "MAX_HOLES_OKTA8": 1,
+    "BASE_LVL_HEIGHT_PERC": 5,
+    "BASE_LVL_LOOKBACK_PERC": 100,
+    "LOWESS": {
+      "frac": 0.35,
+      "it": 3
+    },
+    "MIN_SEP_VALS": [
+      250,
+      1000
+    ],
+    "MIN_SEP_LIMS": [
+      10000
+    ],
+    "SLICING_PRMS": {
+      "distance_threshold": 0.2,
+      "dt_scale": 100000,
+      "height_scale_mode": "minmax-scale",
+      "height_scale_kwargs": {
+        "min_range": 1000
+      }
+    },
+    "GROUPING_PRMS": {
+      "height_pad_perc": 10,
+      "dt_scale": 180,
+      "height_scale_range": [
+        100,
+        500
+      ]
+    },
+    "LAYERING_PRMS": {
+      "min_okta_to_split": 2,
+      "gmm_kwargs": {
+        "scores": "BIC",
+        "mode": "delta",
+        "min_prob": 1.0,
+        "delta_mul_gain": 0.95,
+        "rescale_0_to_x": 100
+      }
+    }
+  },
+  "checked_pins": 32,
+  "compared_package_files": 29,
+  "javascript_checked": 3,
+  "station": "EGWU",
+  "month": "2026-11",
+  "files": 719,
+  "obs": 86115,
+  "duplicates": 0,
+  "reference_reports": 1460,
+  "compared_csv": {
+    "ceilometer_observations.csv": 86115,
+    "ceilometer_hits.csv": 89531,
+    "metar_schedule.csv": 1438,
+    "valid_windows_30min.csv": 1362,
+    "skipped_windows_30min.csv": 76,
+    "window_inputs_30min.csv": 87720
+  },
+  "candidates": 1438,
+  "eligible": 1362,
+  "skips": {
+    "QC_SHORTAGE": 68,
+    "RAW_SHORTAGE": 7,
+    "NO_RAW_DATA": 1
+  },
+  "effective_samples": 81565,
+  "hits": 58532,
+  "no_detection_samples": 29188,
+  "no_height_windows": 323,
+  "input_rows": 87720,
+  "input_hashes": "487013fb48deee7e199788f3a7a32be39d861bbdbcd9dbc18853d20039f49e57",
+  "free_bytes": 835200442368
+}

@@ -1,0 +1,26 @@
+/* 只作用于控制台内嵌视图。外层统一管理窗口、站点和报文。 */
+html,body{margin:0;background:transparent;overflow:hidden}
+main{margin:0;padding:0;max-width:none}
+main>header{display:none}
+main canvas{height:var(--plot-px,320px)}
+.card:last-child{margin-bottom:0}
+.card,.frame{box-shadow:none}
+@media(min-width:950px){
+ .card{padding:8px 16px;margin-bottom:8px}
+ .frame{padding:12px 18px}
+ .panel{margin-top:7px}
+ .nav{padding-top:4px;margin-top:2px}
+ #statistics td,#statistics th{padding:4px 9px}
+ .results .options{gap:11px}
+ #statistics table{font-size:17px}
+ .series{gap:6px}
+ .box{margin:10px 0 4px}
+ .foot{padding-top:8px;margin-top:6px}
+ .entry{padding:7px 10px}
+ details{margin-top:6px}
+}
+@media(max-width:1150px){
+ .results .options{gap:6px}
+ #statistics table{font-size:16px}
+ #statistics td,#statistics th{padding:4px 6px}
+}

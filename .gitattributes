@@ -1,0 +1,16 @@
+# Preserve the original bytes of the observations and archived results.
+* text=auto
+*.py text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.cmd text eol=crlf
+*.nc binary
+*.png binary
+*.zip binary
+*.gz binary
+*.csv -text
+*.json -text
+/processed_data/** -text
+/results/** -text
+/delivery/** -text

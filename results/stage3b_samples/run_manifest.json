@@ -1,0 +1,73 @@
+{
+  "scope": "examples",
+  "station": "EGWU",
+  "timezone": "UTC",
+  "window_seconds": 1800,
+  "minimum_observations": 54,
+  "windows": 10,
+  "status_counts": {
+    "OK": 8,
+    "INSUFFICIENT_DATA": 1,
+    "NO_OBSERVATION": 1
+  },
+  "echo_status_counts": {
+    "OK": 7,
+    "SKIPPED": 2,
+    "NO_HITS": 1
+  },
+  "versions": {
+    "ampycloud": "2.0.0",
+    "numpy": "2.0.2",
+    "pandas": "2.2.2",
+    "scipy": "1.14.1",
+    "scikit-learn": "1.5.1",
+    "statsmodels": "0.14.2",
+    "netCDF4": "1.7.5.1.post1"
+  },
+  "ampycloud_defaults": {
+    "MPL_STYLE": "base",
+    "MSA": null,
+    "MSA_HIT_BUFFER": 1500,
+    "MAX_HITS_OKTA0": 3,
+    "MAX_HOLES_OKTA8": 1,
+    "BASE_LVL_HEIGHT_PERC": 5,
+    "BASE_LVL_LOOKBACK_PERC": 100,
+    "LOWESS": {
+      "frac": 0.35,
+      "it": 3
+    },
+    "MIN_SEP_VALS": [
+      250,
+      1000
+    ],
+    "MIN_SEP_LIMS": [
+      10000
+    ],
+    "SLICING_PRMS": {
+      "distance_threshold": 0.2,
+      "dt_scale": 100000,
+      "height_scale_mode": "minmax-scale",
+      "height_scale_kwargs": {
+        "min_range": 1000
+      }
+    },
+    "GROUPING_PRMS": {
+      "height_pad_perc": 10,
+      "dt_scale": 180,
+      "height_scale_range": [
+        100,
+        500
+      ]
+    },
+    "LAYERING_PRMS": {
+      "min_okta_to_split": 2,
+      "gmm_kwargs": {
+        "scores": "BIC",
+        "mode": "delta",
+        "min_prob": 1.0,
+        "delta_mul_gain": 0.95,
+        "rescale_0_to_x": 100
+      }
+    }
+  }
+}

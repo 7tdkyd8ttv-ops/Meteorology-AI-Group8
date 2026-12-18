@@ -1,0 +1,4 @@
+﻿window_id,station,valid,layer_index,group_id,cluster_id,n_height_points,n_hits,coverage_percent,okta,height_base_ft,height_base_m,height_mean_ft,height_std_ft,height_min_ft,height_max_ft,thickness_ft,fluffiness_ft,cloud_code,code,significant,reported,report_index,n_usable,mean_delta_beta,median_delta_beta,positive_percent
+EGWU_20261102_0050,EGWU,2026-11-02 00:50,1,2,2,39,39,68.4210526316,5,447,136.2456,639.230769231,117.437208651,390,900,510,105.85373575,BKN,BKN004,True,True,1,39,2.02384615897e-06,2.93999983114e-06,53.8461538462
+EGWU_20261102_0050,EGWU,2026-11-02 00:50,2,3,3,18,18,31.5789473684,3,985.5,300.3804,1103.33333333,111.566387517,960,1320,360,38.9763311846,SCT,SCT009,True,True,2,18,2.84333342885e-06,4.32999968325e-06,77.7777777778
+EGWU_20261102_0450,EGWU,2026-11-02 04:50,1,1,1,57,57,100,8,5808,1770.2784,5998.42105263,116.523901191,5730,6210,480,48.9024891133,OVC,OVC058,True,True,1,57,-3.03003510437e-05,-3.28000023728e-05,5.26315789474

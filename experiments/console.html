@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>云层识别控制台 · EGWU</title>
+<link rel="icon" href="data:,">
+<style>/*CONSOLE_CSS*/</style>
+</head>
+<body>
+<header class="mast">
+ <div class="wrap line">
+  <div class="brand">
+   <svg viewBox="0 0 50 43" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M10 29a8.7 8.7 0 1 1 1-17 13.5 13.5 0 0 1 25.3 2A7.5 7.5 0 1 1 38 29h-5.4M6 35h10m16 0h10"/>
+    <path stroke="#75dacf" d="M19 40l5-21 5 21m-9-4h8m-9-21 5-5 5 5"/>
+   </svg>
+   <div><h1>云层识别控制台</h1><span>气象大数据与人工智能作业第八组（史学嘉、舒冯偲彧、武羽茜）</span></div>
+  </div>
+  <div class="tools">
+   <span id="connection" class="tag">本机运行</span>
+   <button class="online" id="historyBtn">运行记录</button>
+   <details id="exports" hidden>
+    <summary>导出 <span>⌄</span></summary>
+    <div class="menu">
+     <button id="pngBtn">当前图表 PNG</button>
+     <button id="combinedBtn" class="online">综合诊断图 PNG</button>
+     <button id="tableBtn" class="online">实验结果表 ZIP</button>
+     <button id="offlineBtn" class="online">离线演示 HTML</button>
+    </div>
+   </details>
+   <button class="accent online" id="newBtn" hidden>新建实验</button>
+   <button class="online icon" id="quit" title="退出控制台" aria-label="退出控制台"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M12 3v9M7 6a8.6 8.6 0 1 0 10 0"/></svg></button>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+ <p id="error" class="notice" role="alert" hidden></p>
+ <section id="setup" class="launch" hidden>
+  <div class="top line"><h2>新建实验</h2><span>2026 年 11 月　·　UTC</span></div>
+  <div class="sheet">
+   <div class="scope">
+    <h3>运行范围</h3>
+    <label class="choice"><input name="mode" type="radio" value="interval" checked><strong>指定时段</strong><span>按文件或报文时刻</span></label>
+    <label class="choice"><input name="mode" type="radio" value="all"><strong>全部匹配窗口</strong><span>所选目录</span></label>
+   </div>
+   <div class="input">
+    <svg viewBox="0 0 92 69" fill="none" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+     <path d="M6 58V13a5 5 0 0 1 5-5h23l9 9h29a5 5 0 0 1 5 5v6" stroke="#227c7c" stroke-width="2.4"/>
+     <path d="M7 57l8-25a5 5 0 0 1 5-4h61a4 4 0 0 1 4 5l-8 24a6 6 0 0 1-6 5H12c-4 0-6-2-5-5z" stroke="#227c7c" stroke-width="2.4"/>
+     <path d="M31 45h6l4-6 4 12 6-9 3 3h7" stroke="#227c7c" stroke-width="2.4"/>
+    </svg>
+    <button id="pickFiles" class="primary">选择文件（可多选）</button>
+    <input type="file" id="files" accept=".nc" multiple hidden>
+    <button id="browse">选择原始数据文件夹</button>
+    <input type="file" id="folder" webkitdirectory multiple hidden>
+    <button id="project" class="link">使用项目内的「输入数据」</button>
+    <span>NetCDF（.nc）　·　仅在本机处理</span>
+   </div>
+  </div>
+  <div class="historyLine" id="recent" hidden><span>最近运行</span><button class="link" id="last"></button></div>
+  <button class="link" id="backToResult" hidden>返回当前结果</button>
+ </section>
+ <section id="working" class="launch" hidden aria-live="polite">
+  <div class="top line"><h2 id="phase">正在准备</h2><strong id="pct"></strong></div>
+  <div class="workpanel">
+   <div class="line"><span id="sourceName"></span><span id="timer"></span></div>
+   <progress id="progress" value="0" max="100"></progress>
+   <div class="line"><span id="activity"></span><button id="cancel">停止实验</button></div>
+  </div>
+ </section>
+ <section id="dashboard" hidden>
+  <div class="bar line">
+   <nav aria-label="实验结果">
+    <button data-tab="echo">回波与云层</button>
+    <button data-tab="stages">四阶段诊断</button>
+    <button data-tab="report" aria-controls="report">报文生成</button>
+    <button data-tab="list">窗口清单 <span id="num"></span></button>
+   </nav>
+   <div id="switcher">
+    <button id="prev" aria-label="上一个窗口">‹</button>
+    <select id="window" aria-label="观测窗口（UTC）"></select>
+    <button id="next" aria-label="下一个窗口">›</button>
+   </div>
+   <output id="metar" aria-label="算法生成的云组"></output>
+  </div>
+  <div class="notice" id="issue" hidden></div>
+  <div id="plots"><div id="loading" role="status">读取窗口…</div></div>
+  <section id="report" aria-labelledby="reportTitle" hidden>
+   <dl id="reportInfo" aria-label="观测窗口基本信息"></dl>
+   <div class="cloudResult">
+    <h2 id="reportTitle">生成云组</h2>
+    <output id="cloudMessage" aria-labelledby="reportTitle"></output>
+   </div>
+  </section>
+  <div id="list" hidden>
+   <div class="line stats" id="stats"></div>
+   <div class="line filters">
+    <strong id="summary"></strong>
+    <label>筛选 <select id="filter" aria-label="筛选观测窗口">
+     <option value="all">全部窗口</option><option value="merge">分组合并</option>
+     <option value="split">GMM 拆层</option><option value="none">未检出云底</option>
+     <option value="invalid">跳过与异常</option>
+    </select></label>
+   </div>
+   <div class="scroll">
+    <table><thead><tr><th>报文时刻（UTC）</th><th>有效 / 原始</th><th>云底点</th><th>切片</th><th>分组</th><th>分层</th><th>入报</th><th>云组</th><th>识别情况</th></tr></thead><tbody id="rows"></tbody></table>
+   </div>
+  </div>
+ </section>
+</main>
+<dialog id="history">
+ <div class="line"><h2>运行记录</h2><button class="close" aria-label="关闭记录">×</button></div>
+ <div id="historyList"></div>
+</dialog>
+<dialog id="confirm">
+ <h2 id="confirmTitle"></h2><p id="confirmText"></p>
+ <div class="line"><button class="close">取消</button><button class="primary" id="approve">确认</button></div>
+</dialog>
+<dialog id="runDialog" aria-labelledby="runTitle">
+ <div class="line"><h2 id="runTitle">确认运行范围</h2><button class="link" id="appendFiles">＋ 继续添加</button></div>
+ <div id="selection"></div>
+ <ul id="fileList"></ul>
+ <div id="periods">
+  <div class="line"><strong>报文时刻（UTC）</strong><button class="link" id="addPeriod">＋ 添加时段</button></div>
+  <div id="periodList"></div>
+ </div>
+ <div id="runError" role="alert" class="notice" hidden></div>
+ <div class="line actions"><button class="close">取消</button><button class="primary" id="runNow">开始运行</button></div>
+</dialog>
+<template id="period">
+ <div class="period">
+  <label>起始<input type="datetime-local" required min="2026-11-01T00:00" max="2026-11-30T23:59"></label>
+  <label>结束<input type="datetime-local" required min="2026-11-01T00:00" max="2026-11-30T23:59"></label>
+  <button class="remove" aria-label="移除时段" title="移除时段">×</button>
+ </div>
+</template>
+<div id="toast" role="status" hidden></div>
+<script type="application/json" id="config">__CONSOLE_CONFIG__</script>
+<script>/*CONSOLE_JS*/</script>
+</body>
+</html>
